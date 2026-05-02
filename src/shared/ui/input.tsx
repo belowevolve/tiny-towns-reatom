@@ -12,7 +12,6 @@ const inputCss = cva({
     border: 2px solid ${colors.border};
     border-radius: ${radius.md};
     font-size: 1rem;
-    font-family: inherit;
     background: ${colors.surface};
     color: ${colors.text.base};
     transition: border-color 0.15s ease;

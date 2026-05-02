@@ -5,7 +5,11 @@ import { Toaster } from "@/shared/ui/toast";
 import "./routes";
 
 const GlobalStyles = () => {
-  return <style>{globalStyleText}</style>;
+  return (
+    <>
+      <style>{globalStyleText}</style>
+    </>
+  );
 };
 
 export const App = () => {

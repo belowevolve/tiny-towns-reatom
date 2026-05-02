@@ -112,10 +112,10 @@ export interface BuildMatch {
 
 export type CellAtom = Atom<CellContent, [newState: CellContent]>;
 
-export type GamePhase = "lobby" | "playing" | "finished";
+export type GamePhase = "room" | "playing" | "finished";
 export type TurnPhase = "announce" | "place";
 
-export interface LobbyPlayer {
+export interface RoomPlayer {
   peerId: string;
   name: string;
   ready: boolean;

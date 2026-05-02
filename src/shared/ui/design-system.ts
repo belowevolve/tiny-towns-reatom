@@ -42,13 +42,14 @@ export const colors = {
 } as const;
 export type TextColor = keyof typeof colors.text;
 
-export const rem = (value: number) => `${value / 4}rem`;
+export const rem = (value?: number) => (value ? `${value / 4}rem` : "0rem");
 
 export const radius = {
   sm: "0.5rem",
   md: "0.75rem",
   lg: "1rem",
   xl: "1.25rem",
+  full: "50%",
 } as const;
 
 export const textSize = {
@@ -66,6 +67,22 @@ export const shadow = {
   cell: `0 1px 4px oklch(0.36 0.02 70 / 0.06)`,
   elevated: `0 6px 20px ${colors.shadowElevated}`,
 } as const;
+
+export const size = ({
+  value,
+  width,
+  height,
+  rounded,
+}: {
+  value?: number;
+  width?: number;
+  height?: number;
+  rounded?: keyof typeof radius;
+}) => `
+${(width || value) && `width: ${rem(width || value)};`}
+${(height || value) && `height: ${rem(height || value)};`}
+border-radius: ${rounded && radius[rounded]};
+`;
 
 export const globalStyleText = `
 :root {
@@ -113,54 +130,6 @@ export const globalStyleText = `
     }
     50% {
       box-shadow: 0 0 18px ${colors.highlightGlow};
-    }
-  }
-
-  @keyframes lobby-bounce {
-    0%, 80%, 100% {
-      transform: translateY(0);
-      opacity: 0.4;
-    }
-    40% {
-      transform: translateY(-14px);
-      opacity: 1;
-    }
-  }
-
-  @keyframes toastEnter {
-    from {
-      transform: translateY(-40px);
-      opacity: 0;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes lobby-pulse-ring {
-    0% {
-      transform: scale(0.9);
-      opacity: 0.6;
-    }
-    50% {
-      transform: scale(1.1);
-      opacity: 0.2;
-    }
-    100% {
-      transform: scale(0.9);
-      opacity: 0.6;
     }
   }
 }

@@ -1,28 +1,67 @@
 import { atom, computed, urlAtom } from "@reatom/core";
 
 import {
+  canStartMultiplayerGame,
+  startMultiplayerGame,
+} from "@/model/multiplayer/host";
+import { isHost } from "@/model/multiplayer/state";
+import {
   connectionStatus,
   currentRoomCode,
   joinRoom,
   kickPlayer,
   leaveRoom,
-  lobbyPlayers,
+  roomPlayers,
   playerName,
   selfId,
-} from "@/model/lobby";
-import {
-  canStartMultiplayerGame,
-  startMultiplayerGame,
-} from "@/model/multiplayer/host";
-import { isHost } from "@/model/multiplayer/state";
+} from "@/model/room";
 import { MAX_PLAYERS } from "@/model/types";
 import { rootRoute } from "@/shared/lib/router";
 import { Button } from "@/shared/ui/button";
-import { colors, radius } from "@/shared/ui/design-system";
+import { colors, radius, size } from "@/shared/ui/design-system";
 import { flex } from "@/shared/ui/flex";
 import { Input } from "@/shared/ui/input";
 import { text } from "@/shared/ui/text";
 import { copyAtom } from "@/shared/utils/clipboard";
+
+const roomStyles = `
+  @keyframes room-bounce {
+    0%, 80%, 100% {
+      transform: translateY(0);
+      opacity: 0.4;
+    }
+    40% {
+      transform: translateY(-14px);
+      opacity: 1;
+    }
+  }
+
+  @keyframes room-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes room-pulse-ring {
+    0% {
+      transform: scale(0.9);
+      opacity: 0.6;
+    }
+    50% {
+      transform: scale(1.1);
+      opacity: 0.2;
+    }
+    100% {
+      transform: scale(0.9);
+      opacity: 0.6;
+    }
+  }
+`;
 
 const PlayerListItem = ({
   isSelf,
@@ -78,11 +117,12 @@ const PlayerListItem = ({
 
 const RoomView = () => {
   const roomCodeCopy = copyAtom("roomCode");
+
   return (
     <div
       css={`
         ${flex({ align: "center", gap: 5 })}
-        animation: lobby-fade-in 0.35s ease-out;
+        animation: room-fade-in 0.35s ease-out;
       `}
     >
       <div css={flex({ align: "center", gap: 1 })}>
@@ -113,10 +153,10 @@ const RoomView = () => {
             ${text({ c: "muted", fw: "semibold" })}margin: 0 0 10px;
           `}
         >
-          Игроки ({computed(() => lobbyPlayers().length)}/{MAX_PLAYERS})
+          Игроки ({computed(() => roomPlayers().length)}/{MAX_PLAYERS})
         </h3>
         {computed(() =>
-          lobbyPlayers().map((p) => (
+          roomPlayers().map((p) => (
             <PlayerListItem
               isSelf={p.peerId === selfId}
               name={p.name}
@@ -159,7 +199,7 @@ const NamePrompt = ({ onSubmit }: { onSubmit: (name: string) => void }) => {
     <form
       css={`
         ${flex({ gap: 1 })}
-        animation: lobby-fade-in 0.35s ease-out;
+        animation: room-fade-in 0.35s ease-out;
       `}
       on:submit={(e) => {
         e.preventDefault();
@@ -189,11 +229,9 @@ const LoadingDot = ({ delay }: { delay: string }) => {
   return (
     <div
       css={`
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
+        ${size({ rounded: "full", value: 2.5 })}
         background: ${colors.accent};
-        animation: lobby-bounce 1.4s ease-in-out infinite;
+        animation: room-bounce 1.4s ease-in-out infinite;
       `}
       style:animation-delay={delay}
     />
@@ -216,15 +254,14 @@ const ConnectingView = ({ code }: { code: string }) => {
     <div
       css={`
         ${flex({ align: "center", gap: 5 })}
-        animation: lobby-fade-in 0.4s ease-out;
+        animation: room-fade-in 0.4s ease-out;
       `}
     >
       <div
         css={`
           position: relative;
-          width: 64px;
-          height: 64px;
           ${flex({ align: "center", justify: "center" })}
+          ${size({ value: 12 })}
         `}
       >
         <div
@@ -233,7 +270,7 @@ const ConnectingView = ({ code }: { code: string }) => {
             inset: 0;
             border-radius: 50%;
             border: 2px solid ${colors.border};
-            animation: lobby-pulse-ring 2.4s ease-in-out infinite;
+            animation: room-pulse-ring 2.4s ease-in-out infinite;
           `}
         />
         <div
@@ -242,7 +279,7 @@ const ConnectingView = ({ code }: { code: string }) => {
             inset: 6px;
             border-radius: 50%;
             border: 2px solid ${colors.accentSoft};
-            animation: lobby-pulse-ring 2.4s ease-in-out 0.4s infinite;
+            animation: room-pulse-ring 2.4s ease-in-out 0.4s infinite;
           `}
         />
         <div css={flex({ align: "center", direction: "row", gap: 1.5 })}>
@@ -266,7 +303,7 @@ const ConnectingView = ({ code }: { code: string }) => {
           <div
             css={`
               ${flex({ align: "center", gap: 2 })}
-              animation: lobby-fade-in 0.3s ease-out;
+              animation: room-fade-in 0.3s ease-out;
             `}
           >
             <span css={text({ c: "muted", size: "sm", ta: "center" })}>
@@ -306,6 +343,7 @@ export const RoomPage = ({ code }: { code: string }) => {
         ${flex({ align: "center", direction: "column", justify: "center" })}
       `}
     >
+      <style>{roomStyles}</style>
       {() => {
         const status = connectionStatus();
         const currentCode = currentRoomCode();

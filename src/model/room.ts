@@ -18,30 +18,30 @@ import {
   send,
   onPeerJoin,
 } from "./multiplayer/transport";
-import type { LobbyPlayer } from "./types";
+import type { RoomPlayer } from "./types";
 import { MAX_PLAYERS } from "./types";
 
-export const playerName = atom("", "lobby.playerName").extend(
+export const playerName = atom("", "room.playerName").extend(
   withLocalStorage("player-name")
 );
-export const lobbyPlayers = atom<LobbyPlayer[]>([], "lobby.players");
+export const roomPlayers = atom<RoomPlayer[]>([], "room.players");
 
 export { connectionStatus, currentRoomCode, selfId };
 
-const broadcastLobbyState = (): void => {
+const broadcastRoomState = (): void => {
   broadcast({
     hostId: selfId,
-    players: lobbyPlayers(),
-    type: "lobby-state",
+    players: roomPlayers(),
+    type: "room-state",
   });
 };
 
-const initLobbyListeners = (): void => {
+const initRoomListeners = (): void => {
   on("player-info", (msg, peerId) => {
     if (!isHost()) {
       return;
     }
-    const current = lobbyPlayers();
+    const current = roomPlayers();
     if (current.length >= MAX_PLAYERS) {
       return;
     }
@@ -49,15 +49,15 @@ const initLobbyListeners = (): void => {
       return;
     }
 
-    lobbyPlayers.set([...current, { name: msg.name, peerId, ready: false }]);
-    broadcastLobbyState();
+    roomPlayers.set([...current, { name: msg.name, peerId, ready: false }]);
+    broadcastRoomState();
   });
 
-  on("lobby-state", (msg) => {
+  on("room-state", (msg) => {
     if (isHost()) {
       return;
     }
-    lobbyPlayers.set(msg.players);
+    roomPlayers.set(msg.players);
     hostPeerId.set(msg.hostId);
     connectionStatus.set("connected");
   });
@@ -67,7 +67,7 @@ const initLobbyListeners = (): void => {
       return;
     }
     disconnect();
-    lobbyPlayers.set([]);
+    roomPlayers.set([]);
     urlAtom.go("/");
     toast("Вас удалили из комнаты", "error");
   });
@@ -76,12 +76,12 @@ const initLobbyListeners = (): void => {
     if (!isHost()) {
       return;
     }
-    const current = lobbyPlayers();
+    const current = roomPlayers();
     if (!current.some((p) => p.peerId === peerId)) {
       return;
     }
-    lobbyPlayers.set(current.filter((p) => p.peerId !== peerId));
-    broadcastLobbyState();
+    roomPlayers.set(current.filter((p) => p.peerId !== peerId));
+    broadcastRoomState();
   });
 };
 
@@ -97,11 +97,11 @@ export const createRoom = action(() => {
   connectToRoom(code);
   connectionStatus.set("connected");
 
-  lobbyPlayers.set([{ name, peerId: selfId, ready: true }]);
+  roomPlayers.set([{ name, peerId: selfId, ready: true }]);
   hostPeerId.set(selfId);
 
-  initLobbyListeners();
-}, "lobby.createRoom");
+  initRoomListeners();
+}, "room.createRoom");
 
 export const joinRoom = action((code: string) => {
   const name = playerName();
@@ -112,9 +112,9 @@ export const joinRoom = action((code: string) => {
   isHost.set(false);
 
   connectToRoom(code);
-  lobbyPlayers.set([]);
+  roomPlayers.set([]);
 
-  initLobbyListeners();
+  initRoomListeners();
   initClientListener();
 
   onPeerJoin((peerId) => {
@@ -123,31 +123,31 @@ export const joinRoom = action((code: string) => {
   for (const peerId of connectedPeers()) {
     send({ name, type: "player-info" }, peerId);
   }
-}, "lobby.joinRoom");
+}, "room.joinRoom");
 
 export const kickPlayer = action((peerId: string) => {
   if (!isHost()) {
     return;
   }
-  lobbyPlayers.set(lobbyPlayers().filter((p) => p.peerId !== peerId));
+  roomPlayers.set(roomPlayers().filter((p) => p.peerId !== peerId));
   broadcast({ peerId, type: "kick-player" });
-  broadcastLobbyState();
-}, "lobby.kickPlayer");
+  broadcastRoomState();
+}, "room.kickPlayer");
 
 export const leaveRoom = action(() => {
   disconnect();
-  lobbyPlayers.set([]);
+  roomPlayers.set([]);
   isHost.set(false);
   hostPeerId.set(null);
-}, "lobby.leaveRoom");
+}, "room.leaveRoom");
 
 export const toggleReady = action(() => {
   if (isHost()) {
-    lobbyPlayers.set(
-      lobbyPlayers().map((p) =>
+    roomPlayers.set(
+      roomPlayers().map((p) =>
         p.peerId === selfId ? { ...p, ready: !p.ready } : p
       )
     );
-    broadcastLobbyState();
+    broadcastRoomState();
   }
-}, "lobby.toggleReady");
+}, "room.toggleReady");

@@ -1,7 +1,8 @@
 import { atom, withActions } from "@reatom/core";
 import type { JSX } from "@reatom/jsx";
 
-import { colors, radius, rem, shadow } from "@/shared/ui/design-system";
+import "@/shared/ui/toast.css";
+import { colors, radius, rem, shadow, size } from "@/shared/ui/design-system";
 import { flex } from "@/shared/ui/flex";
 
 export interface Toast {
@@ -48,10 +49,8 @@ const ToastItem = (item: Toast) => {
     >
       <div
         css={`
-          width: ${rem(2)};
-          height: ${rem(2)};
+          ${size({ rounded: "full", value: 2 })}
           margin-top: ${rem(1)};
-          border-radius: 50%;
           background: ${colors[item.type]};
           flex-shrink: 0;
         `}
@@ -61,6 +60,7 @@ const ToastItem = (item: Toast) => {
   );
 };
 
+// Naive implementation, maybe need to improve it
 export const toast = (
   content: Toast["content"],
   type: Toast["type"] = "info",
@@ -73,7 +73,9 @@ export const toast = (
 
   if (duration > 0) {
     setTimeout(() => {
-      toasts.remove(id);
+      if (toasts().some((el) => el.id === id)) {
+        toasts.remove(id);
+      }
     }, duration);
   }
 };

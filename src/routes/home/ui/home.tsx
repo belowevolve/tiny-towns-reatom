@@ -1,13 +1,13 @@
 import { atom, computed, urlAtom } from "@reatom/core";
 import type { Computed } from "@reatom/core";
 
+import { ROOM_CODE_LENGTH } from "@/model/multiplayer/transport";
 import {
   createRoom,
   currentRoomCode,
   joinRoom,
   playerName,
-} from "@/model/lobby";
-import { ROOM_CODE_LENGTH } from "@/model/multiplayer/transport";
+} from "@/model/room";
 import { roomRoute } from "@/routes/room/routes";
 import { Button } from "@/shared/ui/button";
 import { flex } from "@/shared/ui/flex";

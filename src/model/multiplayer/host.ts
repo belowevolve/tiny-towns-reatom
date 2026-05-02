@@ -1,8 +1,8 @@
 import { action, computed, urlAtom } from "@reatom/core";
 
 import { game, localPlayerId } from "../game";
-import { lobbyPlayers } from "../lobby";
 import { localPlayerUI, reatomPlayerUI } from "../player-ui";
+import { roomPlayers } from "../room";
 import { MAX_PLAYERS } from "../types";
 import { isHost } from "./state";
 import { broadcast, on, onPeerLeave, selfId } from "./transport";
@@ -111,7 +111,7 @@ export const canStartMultiplayerGame = computed(() => {
   if (!isHost()) {
     return false;
   }
-  const players = lobbyPlayers();
+  const players = roomPlayers();
   return players.length >= 2 && players.length <= MAX_PLAYERS;
 });
 
@@ -120,7 +120,7 @@ export const startMultiplayerGame = action(() => {
     return;
   }
 
-  const players = lobbyPlayers();
+  const players = roomPlayers();
   for (const p of players) {
     game.addPlayer(p.peerId, p.name);
   }

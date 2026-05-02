@@ -1,4 +1,4 @@
-import type { CellContent, LobbyPlayer, Resource } from "../types";
+import type { CellContent, RoomPlayer, Resource } from "../types";
 
 // --- Broadcast by any player ---
 
@@ -44,9 +44,9 @@ export interface GameOverMsg {
   scores: { playerId: string; score: number; grid: CellContent[] }[];
 }
 
-export interface LobbyStateMsg {
-  type: "lobby-state";
-  players: LobbyPlayer[];
+export interface RoomStateMsg {
+  type: "room-state";
+  players: RoomPlayer[];
   hostId: string;
 }
 
@@ -55,7 +55,7 @@ export interface KickPlayerMsg {
   peerId: string;
 }
 
-// --- Client -> specific peer (lobby) ---
+// --- Client -> specific peer (room) ---
 
 export interface PlayerInfoMsg {
   type: "player-info";
@@ -70,6 +70,6 @@ export type NetworkMessage =
   | GameStartMsg
   | AllDoneMsg
   | GameOverMsg
-  | LobbyStateMsg
+  | RoomStateMsg
   | KickPlayerMsg
   | PlayerInfoMsg;
